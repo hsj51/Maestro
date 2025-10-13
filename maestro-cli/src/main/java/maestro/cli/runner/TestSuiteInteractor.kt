@@ -175,7 +175,9 @@ class TestSuiteInteractor(
         val config = YamlCommandReader.getConfig(commands)
         var flowName: String = config?.name ?: flowFile.nameWithoutExtension
         var flowId: String? = config?.id
-        var flowClassname: String? = config?.classname
+
+        // Auto-generate classname from folder structure if not provided in config
+        var flowClassname: String? = config?.classname ?: generateClassnameFromPath(flowFile)
 
         logger.info("$shardPrefix Running flow $flowName")
 
@@ -286,6 +288,48 @@ class TestSuiteInteractor(
             ),
             second = aiOutput,
         )
+    }
+
+    /**
+     * Generates a classname from the flow file's folder path relative to the current working directory.
+     * Converts path separators to dots for hierarchical organization in JUnit reports.
+     *
+     * Examples:
+     * - Tests/Registration/test.yaml -> Tests.Registration
+     * - Tests/Authentication/Login/test.yaml -> Tests.Authentication.Login
+     * - test.yaml (at root) -> null (will fall back to flow name)
+     *
+     * @param flowFile The flow file
+     * @return The auto-generated classname or null if the file is at root or path calculation fails
+     */
+    private fun generateClassnameFromPath(flowFile: File): String? {
+        return try {
+            val cwd = Path.of("").toAbsolutePath()
+            val flowPath = flowFile.toPath().toAbsolutePath()
+            val flowParent = flowPath.parent ?: return null
+
+            // Try to get relative path from CWD to the flow's parent directory
+            val relativePath = try {
+                cwd.relativize(flowParent)
+            } catch (e: IllegalArgumentException) {
+                // If paths are on different roots (Windows), use just the parent folder name
+                flowParent.fileName
+            }
+
+            // Convert empty or current directory to null
+            if (relativePath == null || relativePath.toString().isEmpty() || relativePath.toString() == ".") {
+                return null
+            }
+
+            // Convert path to dotted notation (replace separators with dots)
+            relativePath.toString()
+                .replace(File.separator, ".")
+                .replace("/", ".") // Also handle forward slashes explicitly
+                .replace("\\", ".") // Also handle backslashes explicitly
+        } catch (e: Exception) {
+            logger.warn("Failed to generate classname from path for ${flowFile.absolutePath}", e)
+            null
+        }
     }
 
 }
