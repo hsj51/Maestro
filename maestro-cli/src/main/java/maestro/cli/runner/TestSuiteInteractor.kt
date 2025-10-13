@@ -172,7 +172,10 @@ class TestSuiteInteractor(
             .readCommands(flowFile.toPath())
             .withEnv(env)
 
-        var flowName: String = YamlCommandReader.getConfig(commands)?.name ?: flowFile.nameWithoutExtension
+        val config = YamlCommandReader.getConfig(commands)
+        var flowName: String = config?.name ?: flowFile.nameWithoutExtension
+        var flowId: String? = config?.id
+        var flowClassname: String? = config?.classname
 
         logger.info("$shardPrefix Running flow $flowName")
 
@@ -270,6 +273,8 @@ class TestSuiteInteractor(
         return Pair(
             first = TestExecutionSummary.FlowResult(
                 name = flowName,
+                id = flowId,
+                classname = flowClassname,
                 fileName = flowFile.nameWithoutExtension,
                 status = flowStatus,
                 failure = if (flowStatus == FlowStatus.ERROR) {
