@@ -87,7 +87,94 @@ class JUnitTestSuiteReporterTest : TestSuiteReporterTest() {
                     <testcase id="Flow B" name="Flow B" classname="Flow B" time="1494.749" timestamp="$nowPlus2AsIso" status="WARNING"/>
                   </testsuite>
                 </testsuites>
-                
+
+            """.trimIndent()
+        )
+    }
+
+    @Test
+    fun `XML - Custom id and classname are used when provided`() {
+        // Given
+        val testee = JUnitTestSuiteReporter.xml()
+        val sink = Buffer()
+        val testSummary = testSuccessWithCustomIdAndClassname
+
+        // When
+        testee.report(
+            summary = testSummary,
+            out = sink
+        )
+        val resultStr = sink.readUtf8()
+
+        // Then
+        assertThat(resultStr).isEqualTo(
+            """
+                <?xml version='1.0' encoding='UTF-8'?>
+                <testsuites>
+                  <testsuite name="Test Suite" device="iPhone 15" tests="2" failures="0" time="1915.947" timestamp="$nowAsIso">
+                    <testcase id="TEST-001" name="Flow A" classname="com.example.tests.FlowA" time="421.573" timestamp="$nowPlus1AsIso" status="SUCCESS"/>
+                    <testcase id="TEST-002" name="Flow B" classname="com.example.tests.FlowB" time="1494.749" timestamp="$nowPlus2AsIso" status="WARNING"/>
+                  </testsuite>
+                </testsuites>
+
+            """.trimIndent()
+        )
+    }
+
+    @Test
+    fun `XML - id and classname fallback to name when not provided`() {
+        // Given
+        val testee = JUnitTestSuiteReporter.xml()
+        val sink = Buffer()
+        val testSummary = testWithNullIdAndClassname
+
+        // When
+        testee.report(
+            summary = testSummary,
+            out = sink
+        )
+        val resultStr = sink.readUtf8()
+
+        // Then
+        assertThat(resultStr).isEqualTo(
+            """
+                <?xml version='1.0' encoding='UTF-8'?>
+                <testsuites>
+                  <testsuite name="Test Suite" device="iPhone 15" tests="2" failures="0" time="1915.947" timestamp="$nowAsIso">
+                    <testcase id="Flow A" name="Flow A" classname="Flow A" time="421.573" timestamp="$nowPlus1AsIso" status="SUCCESS"/>
+                    <testcase id="Flow B" name="Flow B" classname="Flow B" time="1494.749" timestamp="$nowPlus2AsIso" status="WARNING"/>
+                  </testsuite>
+                </testsuites>
+
+            """.trimIndent()
+        )
+    }
+
+    @Test
+    fun `XML - Mixed id and classname with some null values`() {
+        // Given
+        val testee = JUnitTestSuiteReporter.xml()
+        val sink = Buffer()
+        val testSummary = testWithMixedIdAndClassname
+
+        // When
+        testee.report(
+            summary = testSummary,
+            out = sink
+        )
+        val resultStr = sink.readUtf8()
+
+        // Then
+        assertThat(resultStr).isEqualTo(
+            """
+                <?xml version='1.0' encoding='UTF-8'?>
+                <testsuites>
+                  <testsuite name="Test Suite" device="iPhone 15" tests="2" failures="0" time="1915.947" timestamp="$nowAsIso">
+                    <testcase id="TEST-001" name="Flow A" classname="Flow A" time="421.573" timestamp="$nowPlus1AsIso" status="SUCCESS"/>
+                    <testcase id="Flow B" name="Flow B" classname="com.example.tests.FlowB" time="1494.749" timestamp="$nowPlus2AsIso" status="WARNING"/>
+                  </testsuite>
+                </testsuites>
+
             """.trimIndent()
         )
     }

@@ -75,4 +75,100 @@ abstract class TestSuiteReporterTest {
             )
         )
     )
+
+    val testSuccessWithCustomIdAndClassname = TestExecutionSummary(
+        passed = true,
+        suites = listOf(
+            TestExecutionSummary.SuiteResult(
+                passed = true,
+                deviceName = "iPhone 15",
+                flows = listOf(
+                    TestExecutionSummary.FlowResult(
+                        name = "Flow A",
+                        id = "TEST-001",
+                        classname = "com.example.tests.FlowA",
+                        fileName = "flow_a",
+                        status = FlowStatus.SUCCESS,
+                        duration = 421573.milliseconds,
+                        startTime = nowPlus1.toInstant().toEpochMilli()
+                    ),
+                    TestExecutionSummary.FlowResult(
+                        name = "Flow B",
+                        id = "TEST-002",
+                        classname = "com.example.tests.FlowB",
+                        fileName = "flow_b",
+                        status = FlowStatus.WARNING,
+                        duration = 1494749.milliseconds,
+                        startTime = nowPlus2.toInstant().toEpochMilli()
+                    ),
+                ),
+                duration = 1915947.milliseconds,
+                startTime = now.toInstant().toEpochMilli()
+            )
+        )
+    )
+
+    val testWithNullIdAndClassname = TestExecutionSummary(
+        passed = true,
+        suites = listOf(
+            TestExecutionSummary.SuiteResult(
+                passed = true,
+                deviceName = "iPhone 15",
+                flows = listOf(
+                    TestExecutionSummary.FlowResult(
+                        name = "Flow A",
+                        id = null,
+                        classname = null,
+                        fileName = "flow_a",
+                        status = FlowStatus.SUCCESS,
+                        duration = 421573.milliseconds,
+                        startTime = nowPlus1.toInstant().toEpochMilli()
+                    ),
+                    TestExecutionSummary.FlowResult(
+                        name = "Flow B",
+                        id = null,
+                        classname = null,
+                        fileName = "flow_b",
+                        status = FlowStatus.WARNING,
+                        duration = 1494749.milliseconds,
+                        startTime = nowPlus2.toInstant().toEpochMilli()
+                    ),
+                ),
+                duration = 1915947.milliseconds,
+                startTime = now.toInstant().toEpochMilli()
+            )
+        )
+    )
+
+    val testWithMixedIdAndClassname = TestExecutionSummary(
+        passed = true,
+        suites = listOf(
+            TestExecutionSummary.SuiteResult(
+                passed = true,
+                deviceName = "iPhone 15",
+                flows = listOf(
+                    TestExecutionSummary.FlowResult(
+                        name = "Flow A",
+                        id = "TEST-001",
+                        classname = null,
+                        fileName = "flow_a",
+                        status = FlowStatus.SUCCESS,
+                        duration = 421573.milliseconds,
+                        startTime = nowPlus1.toInstant().toEpochMilli()
+                    ),
+                    TestExecutionSummary.FlowResult(
+                        name = "Flow B",
+                        id = null,
+                        classname = "com.example.tests.FlowB",
+                        fileName = "flow_b",
+                        status = FlowStatus.WARNING,
+                        duration = 1494749.milliseconds,
+                        startTime = nowPlus2.toInstant().toEpochMilli()
+                    ),
+                ),
+                duration = 1915947.milliseconds,
+                startTime = now.toInstant().toEpochMilli()
+            )
+        )
+    )
 }
