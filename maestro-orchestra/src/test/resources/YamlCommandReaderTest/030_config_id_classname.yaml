@@ -1,0 +1,6 @@
+name: Example Flow
+id: TC-001
+classname: com.example.TestSuite
+appId: com.example.test
+---
+- launchApp

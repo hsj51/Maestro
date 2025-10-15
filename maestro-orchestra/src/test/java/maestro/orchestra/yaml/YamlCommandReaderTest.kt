@@ -167,6 +167,23 @@ internal class YamlCommandReaderTest {
         )
     }
 
+    @Test
+    fun config_id_and_classname(
+        @YamlFile("030_config_id_classname.yaml") commands: List<Command>
+    ) {
+        assertThat(commands).containsExactly(
+            ApplyConfigurationCommand(MaestroConfig(
+                appId = "com.example.app",
+                name = "Example Flow",
+                id = "TC-001",
+                classname = "com.example.TestSuite"
+            )),
+            LaunchAppCommand(
+                appId = "com.example.app"
+            )
+        )
+    }
+
     // Misc. tests
 
     @Test
